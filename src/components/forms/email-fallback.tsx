@@ -37,24 +37,27 @@ export function EmailFallback({
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
       <a
         href={mailto}
         className="break-all text-body font-medium text-accent underline underline-offset-4"
       >
         {SITE.email}
       </a>
+      {/* Icon only; the label lives in aria-label and the tooltip. The touch
+          target stays 40px even though the glyph is 16px. */}
       <button
         type="button"
         onClick={onCopy}
-        className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-control border border-border-strong px-4 text-small text-fg transition-colors duration-150 hover:border-accent"
+        aria-label={copy === "copied" ? copiedLabel : copyLabel}
+        title={copy === "copied" ? copiedLabel : copyLabel}
+        className="-m-2 inline-flex size-10 cursor-pointer items-center justify-center rounded-control text-fg-muted transition-colors duration-150 hover:text-accent"
       >
         {copy === "copied" ? (
-          <Check aria-hidden className="size-4" />
+          <Check aria-hidden className="size-4 text-accent" />
         ) : (
           <Copy aria-hidden className="size-4" />
         )}
-        {copy === "copied" ? copiedLabel : copyLabel}
       </button>
       {copy === "failed" && (
         <p className="w-full text-small text-fg-muted">{copyFailedLabel}</p>
