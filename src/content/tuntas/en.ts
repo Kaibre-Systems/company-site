@@ -267,9 +267,10 @@ export const EN: TuntasContent = {
       },
       fallback: {
         heading: "One more step.",
-        body: "We tried to send that for you and could not, so we have handed a pre-filled message to your email app. Press send there and it reaches us.",
-        noMail:
-          "If nothing opened, your browser may not have an email app registered. Write to us directly, the same details are all we need.",
+        body: "We could not send that from here. Email us directly and the same details are all we need. The link opens your email app with your message filled in.",
+        copy: "Copy address",
+        copied: "Copied",
+        copyFailed: "Could not copy. Select the address above instead.",
         back: "Back to the form",
       },
     },

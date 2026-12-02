@@ -249,9 +249,10 @@ export const ID: TuntasContent = {
       },
       fallback: {
         heading: "Satu langkah lagi.",
-        body: "Kami mencoba mengirimkannya untuk Anda dan tidak berhasil, jadi kami menyiapkan pesan yang sudah terisi di aplikasi email Anda. Tekan kirim di sana dan pesannya sampai kepada kami.",
-        noMail:
-          "Jika tidak ada yang terbuka, peramban Anda mungkin belum punya aplikasi email terdaftar. Tulis langsung kepada kami, keterangan yang sama sudah cukup.",
+        body: "Kami tidak dapat mengirimkannya dari sini. Kirim email langsung kepada kami, keterangan yang sama sudah cukup. Tautan di bawah membuka aplikasi email Anda dengan pesan yang sudah terisi.",
+        copy: "Salin alamat",
+        copied: "Tersalin",
+        copyFailed: "Tidak dapat menyalin. Silakan pilih alamat di atas.",
         back: "Kembali ke formulir",
       },
     },

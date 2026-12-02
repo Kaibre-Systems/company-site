@@ -71,7 +71,7 @@ export function ContactPanel({
       {/* The form is a client island behind Suspense (it reads ?topic). The
           reservation that keeps the fallback-to-form swap from shifting the
           page belongs on the fallback, not on this wrapper: on the wrapper it
-          also applied to the sent and mail-app states, which are a short
+          also applied to the sent and fallback states, which are a short
           card, and left ~465px of empty column under them on a phone. */}
       <div className="max-w-xl">
         <Suspense

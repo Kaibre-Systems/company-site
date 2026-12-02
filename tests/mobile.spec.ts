@@ -723,21 +723,18 @@ test.describe("calls to action", () => {
     expect(m.holder - m.card, "empty column reserved under the result card").toBeLessThanOrEqual(8);
   });
 
-  test("contact: the mailto fallback fires when delivery fails", async ({ page }) => {
+  test("contact: a failed send offers the address without opening the mail app", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.route("**/api/contact", (r) => r.abort());
 
     /**
-     * A phone hands `mailto:` to the mail app and leaves the page where it is.
-     * The engines disagree on what headless does with it — WebKit navigates to
-     * the URL, Chromium with no protocol handler registered does nothing — so
-     * the handoff is proven by either: the mailto navigation, or the panel the
-     * page leaves behind when it is not navigated away from. One of the two
-     * must happen, and the pre-filled address must be reachable either way.
+     * The page must not navigate to `mailto:` by itself — doing so reloaded
+     * the page in some browsers. Instead it shows the address as a link
+     * carrying the pre-filled message, and a copy button.
      */
-    let mailto = "";
+    let navigatedToMailto = false;
     page.on("framenavigated", (f) => {
-      if (f.url().startsWith("mailto:")) mailto = f.url();
+      if (f.url().startsWith("mailto:")) navigatedToMailto = true;
     });
 
     await page.goto("/contact");
@@ -750,21 +747,18 @@ test.describe("calls to action", () => {
       .fill("One workflow decides what we buy and at what price, and nothing on the market fits it.");
     await page.getByRole("button", { name: /send it/i }).tap();
 
-    await page.waitForTimeout(2000);
-    if (page.url().startsWith("mailto:")) mailto = page.url();
+    const panel = page.locator('[role="status"]');
+    await expect(panel).toBeVisible();
+    expect(navigatedToMailto).toBe(false);
+    expect(page.url()).toContain("/contact");
 
-    if (mailto) {
-      const url = decodeURIComponent(mailto);
-      expect(url).toContain("A Person");
-      expect(url).toContain("a@example.com");
-      expect(url).toContain("Example Ltd");
-    } else {
-      // Not navigated away: the panel explaining the handoff must be up, and
-      // it must carry the address in text, because a mail app that does not
-      // open is silent.
-      await expect(page.locator('[role="status"]')).toBeVisible();
-      await expect(page.locator('[role="status"] a[href^="mailto:"]')).toBeVisible();
-    }
+    const link = panel.locator('a[href^="mailto:"]');
+    await expect(link).toBeVisible();
+    const href = decodeURIComponent((await link.getAttribute("href")) ?? "");
+    expect(href).toContain("A Person");
+    expect(href).toContain("a@example.com");
+    expect(href).toContain("Example Ltd");
+    await expect(panel.getByRole("button", { name: /copy address/i })).toBeVisible();
   });
 
   test("contact: the address is readable even if nothing opens", async ({ page }) => {

@@ -3,14 +3,15 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { SITE } from "@/content/site";
+import { EmailFallback } from "@/components/forms/email-fallback";
 import type { TuntasContent } from "@/content/tuntas/types";
 import { cn } from "@/lib/utils";
 
 /**
  * Contact form for the Tuntas experience.
  *
- * Same three-layer delivery as the company-site form — API send, mail-app
- * handoff, plain-text address — with the copy fully driven by the locale
+ * Same delivery as the company-site form — API send, then the address with a
+ * pre-filled mail link and a copy button if that fails — with the copy fully driven by the locale
  * dictionary, plus the two fields an enterprise evaluation needs: role and
  * organisation type. Posts the `tuntas` topic so the enquiry arrives
  * labelled.
@@ -67,6 +68,7 @@ export function TuntasContactForm({
   const [orgType, setOrgType] = useState(form.orgType.options[0].value);
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<Status>("idle");
+  const [mailto, setMailto] = useState(`mailto:${SITE.email}`);
   const [startedAt] = useState(() => Date.now());
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -119,13 +121,13 @@ export function TuntasContactForm({
         return;
       }
     } catch {
-      /* Network failure falls through to the mail-app handoff below. */
+      /* Network failure falls through to the address panel below. */
     }
 
-    setStatus("fallback");
     const orgTypeLabel =
       form.orgType.options.find((o) => o.value === orgType)?.label ?? orgType;
-    window.location.href = buildMailto(fields, orgTypeLabel);
+    setMailto(buildMailto(fields, orgTypeLabel));
+    setStatus("fallback");
   }
 
   if (status === "sent") {
@@ -140,15 +142,12 @@ export function TuntasContactForm({
     return (
       <Result heading={form.fallback.heading}>
         <p className="text-body text-fg-muted">{form.fallback.body}</p>
-        <p className="text-body text-fg-muted">
-          {form.fallback.noMail}{" "}
-          <a
-            href={`mailto:${SITE.email}`}
-            className="text-accent underline underline-offset-4"
-          >
-            {SITE.email}
-          </a>
-        </p>
+        <EmailFallback
+          mailto={mailto}
+          copyLabel={form.fallback.copy}
+          copiedLabel={form.fallback.copied}
+          copyFailedLabel={form.fallback.copyFailed}
+        />
         <button
           type="button"
           onClick={() => setStatus("idle")}

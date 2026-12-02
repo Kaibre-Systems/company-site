@@ -4,6 +4,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { SITE } from "@/content/site";
+import { EmailFallback } from "@/components/forms/email-fallback";
 import { cn } from "@/lib/utils";
 
 /**
@@ -11,10 +12,9 @@ import { cn } from "@/lib/utils";
  *
  * Three layers, each catching the one before it:
  *   1. POST to /api/contact — sends via Resend when RESEND_API_KEY is set.
- *   2. If that fails for any reason, hand the message to the visitor's mail app.
- *   3. Show the address in plain text either way, because a mail app that does
- *      not open is silent — the visitor must always be left with something
- *      they can copy.
+ *   2. If that fails for any reason, show the address: a link that opens the
+ *      visitor's mail app with their message pre-filled, and a copy button.
+ *      The mail app is never opened automatically (see EmailFallback).
  */
 
 const TOPICS = [
@@ -105,6 +105,7 @@ export function ContactForm({
     );
     const [errors, setErrors] = useState<Errors>({});
     const [status, setStatus] = useState<Status>("idle");
+    const [mailto, setMailto] = useState(`mailto:${SITE.email}`);
     const [startedAt] = useState(() => Date.now());
 
     async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -151,11 +152,11 @@ export function ContactForm({
                 return;
             }
         } catch {
-            /* Network failure falls through to the mail-app handoff below. */
+            /* Network failure falls through to the address panel below. */
         }
 
+        setMailto(buildMailto(fields));
         setStatus("fallback");
-        window.location.href = buildMailto(fields);
     }
 
     if (status === "sent") {
@@ -173,21 +174,16 @@ export function ContactForm({
         return (
             <Result heading="One more step.">
                 <p className="text-body text-fg-muted">
-                    We tried to send that for you and could not, so we have handed a
-                    pre-filled message to your email app. Press send there and it reaches
-                    us.
+                    We could not send that from here. Email us directly and the same
+                    details are all we need. The link opens your email app with your
+                    message filled in.
                 </p>
-                <p className="text-body text-fg-muted">
-                    If nothing opened, your browser may not have an email app registered.
-                    Write to{" "}
-                    <a
-                        href={`mailto:${SITE.email}`}
-                        className="text-accent underline underline-offset-4"
-                    >
-                        {SITE.email}
-                    </a>{" "}
-                    and the same details are all we need.
-                </p>
+                <EmailFallback
+                    mailto={mailto}
+                    copyLabel="Copy address"
+                    copiedLabel="Copied"
+                    copyFailedLabel="Could not copy. Select the address above instead."
+                />
                 <button
                     type="button"
                     onClick={() => setStatus("idle")}

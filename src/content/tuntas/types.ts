@@ -267,7 +267,14 @@ export interface TuntasContent {
       submit: string;
       sending: string;
       sent: { heading: string; body: string };
-      fallback: { heading: string; body: string; noMail: string; back: string };
+      fallback: {
+        heading: string;
+        body: string;
+        copy: string;
+        copied: string;
+        copyFailed: string;
+        back: string;
+      };
     };
   };
   footer: {

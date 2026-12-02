@@ -92,7 +92,7 @@ export async function POST(request: Request) {
 
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
-    // Not an error condition — the client falls back to the visitor's mail app.
+    // Not an error condition — the client shows the address instead.
     return NextResponse.json(
       { ok: false, reason: "not_configured" },
       { status: 503 },

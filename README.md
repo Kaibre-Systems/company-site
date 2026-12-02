@@ -211,16 +211,15 @@ The two dollar figures on the home and work pages (US$10,000–US$500,000 per it
 
 ## Contact delivery
 
-Three layers, each catching the one before it:
-
 1. **`POST /api/contact`** sends via Resend when `RESEND_API_KEY` is set.
-2. If that fails for any reason — no key, network, Resend error — the client
-   hands a pre-filled message to the visitor's mail app.
-3. The address is shown in plain text regardless, because a mail app that does
-   not open is silent. The visitor is never left with nothing.
+2. If that fails for any reason — no key, network, Resend error — the form
+   shows the address as a link that opens the visitor's mail app with their
+   message pre-filled, plus a copy button. The mail app is never opened
+   automatically: assigning `mailto:` to `window.location` reloaded the page in
+   some browsers.
 
 Copy `.env.example` to `.env.local` and set the same values in Vercel. Without a
-key nothing breaks; the form simply falls through to layers 2 and 3.
+key nothing breaks; the form simply falls through to step 2.
 
 Spam handling: honeypot field, minimum time-on-form, server-side validation, and
 an in-memory per-IP rate limit (5/hour). No CAPTCHA.
